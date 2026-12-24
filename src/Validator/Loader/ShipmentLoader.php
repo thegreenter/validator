@@ -16,26 +16,23 @@ class ShipmentLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraints('codTraslado', [
+        $metadata->addPropertyConstraints('codMotivo', [
             new Assert\NotBlank(),
-            new Assert\Length(['min' => 2, 'max' => 2]),
+            new Assert\Length(min: 2, max: 2),
         ]);
-        $metadata->addPropertyConstraint('desTraslado', new Assert\Length(['max' => 100]));
-        $metadata->addPropertyConstraint('indTransbordo', new Assert\Type(['type' => 'bool']));
+        $metadata->addPropertyConstraint('motivo', new Assert\Length(max: 100));
         $metadata->addPropertyConstraint('pesoTotal', new Assert\NotBlank());
-        $metadata->addPropertyConstraints('undPesoTotal', [
+        $metadata->addPropertyConstraints('unidadPeso', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 4]),
+            new Assert\Length(max: 4),
         ]);
-        $metadata->addPropertyConstraints('modTraslado', [
+        $metadata->addPropertyConstraints('modalidad', [
             new Assert\NotBlank(),
-            new Assert\Length(['min' => 2, 'max' => 2]),
+            new Assert\Length(min: 2, max: 2),
         ]);
-        $metadata->addPropertyConstraints('fecTraslado', [
+        $metadata->addPropertyConstraints('fechaTraslado', [
             new Assert\NotBlank(),
         ]);
-        $metadata->addPropertyConstraint('numContenedor', new Assert\Length(['max' => 17]));
-        $metadata->addPropertyConstraint('codPuerto', new Assert\Length(['max' => 3]));
         $metadata->addPropertyConstraint('transportista', new Assert\Valid());
         $metadata->addPropertyConstraint('llegada', new Assert\Valid());
         $metadata->addPropertyConstraint('partida', new Assert\Valid());

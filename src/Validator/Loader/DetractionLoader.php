@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: Administrador
- * Date: 28/09/2017
- * Time: 10:09 AM.
- */
 
 declare(strict_types=1);
 
@@ -18,10 +12,14 @@ class DetractionLoader implements LoaderMetadataInterface
 {
     public function load(ClassMetadata $metadata)
     {
-        $metadata->addPropertyConstraints('percent', [
+        $metadata->addPropertyConstraints('porcentaje', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('mount', new Assert\NotNull());
+        $metadata->addPropertyConstraints('monto', [
+            new Assert\NotNull(),
+        ]);
+        $metadata->addPropertyConstraint('medioPago', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('cuenta', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('codBien', new Assert\NotBlank());
     }
 }
-

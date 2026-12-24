@@ -18,31 +18,29 @@ class PerceptionDetailLoader implements LoaderMetadataInterface
     {
         $metadata->addPropertyConstraints('tipoDoc', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 2]),
+            new Assert\Length(max: 2),
         ]);
-        $metadata->addPropertyConstraints('numDoc', [
+        $metadata->addPropertyConstraints('numero', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 13]),
+            new Assert\Length(max: 13),
         ]);
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('impTotal', new Assert\NotNull());
+        $metadata->addPropertyConstraint('total', new Assert\NotNull());
         $metadata->addPropertyConstraints('moneda', [
             new Assert\NotBlank(),
         ]);
-        $metadata->addPropertyConstraints('cobros', [
-            new Assert\NotBlank(),
-            // XSD SUNAT: cac:Payment maxOccurs=1 por SUNATPerceptionDocumentReference,
-            // para varios cobros de una factura agregar un detalle por cada cobro.
-            new Assert\Count(['max' => 1]),
+        // XSD SUNAT: un cac:Payment por documento relacionado; para varios cobros de una factura agregar un detalle por cada cobro.
+        $metadata->addPropertyConstraints('cobro', [
+            new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('impCobrar', new Assert\NotNull());
+        $metadata->addPropertyConstraint('netoCobrar', new Assert\NotNull());
         $metadata->addPropertyConstraints('fechaPercepcion', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('impPercibido', new Assert\NotNull());
+        $metadata->addPropertyConstraint('percibido', new Assert\NotNull());
         $metadata->addPropertyConstraint('tipoCambio', new Assert\Valid());
     }
 }

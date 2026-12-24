@@ -20,19 +20,19 @@ class VoidedLoader implements LoaderMetadataInterface
     {
         $metadata->addPropertyConstraints('correlativo', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 5]),
+            new Assert\Length(max: 5),
         ]);
-        $metadata->addPropertyConstraints('fecGeneracion', [
+        $metadata->addPropertyConstraints('fechaDocumentos', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('fecComunicacion', [
+        $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('company', [
+        $metadata->addPropertyConstraints('emisor', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraints('details', [
+        $metadata->addPropertyConstraints('items', [
             new Assert\NotBlank(),
             new Assert\Valid(),
         ]);

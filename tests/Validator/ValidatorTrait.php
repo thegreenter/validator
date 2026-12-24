@@ -12,13 +12,10 @@ namespace Tests\Greenter\Validator;
 
 use Greenter\Model\Company\Address;
 use Greenter\Model\Company\Company;
-use Greenter\Validator\DocumentValidatorInterface;
-use Greenter\Validator\ErrorCodeProviderInterface;
+use Greenter\Core\Validator\DocumentValidatorInterface;
+use Greenter\Core\Validator\ErrorCodeProviderInterface;
 use Greenter\Validator\SymfonyValidator;
 
-/**
- * Trait ValidatorTrait
- */
 trait ValidatorTrait
 {
     /**
@@ -26,9 +23,7 @@ trait ValidatorTrait
      */
     private function getValidator()
     {
-        $validator = new SymfonyValidator($this->getCodeProvider());
-
-        return $validator;
+        return new SymfonyValidator($this->getCodeProvider());
     }
 
     /**
@@ -38,15 +33,16 @@ trait ValidatorTrait
     {
         $company = new Company();
         $address = new Address();
-        $address->setUbigueo('150101')
+        $address->setUbigeo('150101')
             ->setDepartamento('LIMA')
             ->setProvincia('LIMA')
             ->setDistrito('LIMA')
-            ->setDireccion('AV GS');
+            ->setDireccion('AV GS')
+            ->setCodLocal('00001');
         $company->setRuc('20000000001')
             ->setRazonSocial('EMPRESA SAC')
             ->setNombreComercial('EMPRESA')
-            ->setAddress($address);
+            ->setDomicilio($address);
 
         return $company;
     }

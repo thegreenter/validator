@@ -23,17 +23,17 @@ class DespatchLoader implements LoaderMetadataInterface
     {
         $metadata->addPropertyConstraints('tipoDoc', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 2]),
+            new Assert\Length(max: 2),
         ]);
         $metadata->addPropertyConstraints('serie', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 4]),
+            new Assert\Length(max: 4),
         ]);
         $metadata->addPropertyConstraints('correlativo', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 8]),
+            new Assert\Length(max: 8),
         ]);
-        $metadata->addPropertyConstraint('observacion', new Assert\Length(['max' => 250]));
+        $metadata->addPropertyConstraint('observacion', new Assert\Length(max: 250));
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
@@ -41,18 +41,16 @@ class DespatchLoader implements LoaderMetadataInterface
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraints('company', [
+        $metadata->addPropertyConstraints('emisor', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('tercero', new Assert\Valid());
+        $metadata->addPropertyConstraint('proveedor', new Assert\Valid());
         $metadata->addPropertyConstraints('envio', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('docBaja', new Assert\Valid());
-        $metadata->addPropertyConstraint('relDoc', new Assert\Valid());
-        $metadata->addPropertyConstraints('details', [
+        $metadata->addPropertyConstraints('items', [
             new Assert\NotBlank(),
             new Assert\Valid(),
         ]);

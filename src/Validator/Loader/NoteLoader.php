@@ -10,8 +10,10 @@ declare(strict_types=1);
 
 namespace Greenter\Validator\Loader;
 
+use Greenter\Model\Sale\Document;
 use Greenter\Validator\Metadata\LoaderMetadataInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
 
 class NoteLoader implements LoaderMetadataInterface
@@ -20,71 +22,58 @@ class NoteLoader implements LoaderMetadataInterface
     {
         $metadata->addPropertyConstraints('tipoDoc', [
             new Assert\NotBlank(),
-            new Assert\Length([
-                'min' => 2,
-                'max' => 2,
-            ]),
         ]);
         $metadata->addPropertyConstraints('serie', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 4]),
+            new Assert\Length(max: 4),
         ]);
         $metadata->addPropertyConstraints('correlativo', [
             new Assert\NotBlank(),
-            new Assert\Length(['max' => 8]),
+            new Assert\Length(max: 8),
         ]);
         $metadata->addPropertyConstraints('fechaEmision', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('tipoMoneda', [
+        $metadata->addPropertyConstraints('moneda', [
             new Assert\NotBlank(),
         ]);
-        $metadata->addPropertyConstraints('mtoOperGravadas', [
+        $metadata->addPropertyConstraint('codMotivo', new Assert\NotBlank());
+        $metadata->addPropertyConstraints('docAfectado', [
+            new Assert\NotNull(),
+            new Assert\Valid(),
+            new Assert\Callback(static function (?Document $doc, ExecutionContextInterface $context): void {
+                if ($doc === null) {
+                    return;
+                }
+                $validator = $context->getValidator()->inContext($context);
+                $validator->atPath('tipo')->validate($doc->getTipo(), new Assert\NotBlank());
+                $validator->atPath('numero')->validate($doc->getNumero(), new Assert\NotBlank());
+            }),
+        ]);
+        $metadata->addPropertyConstraints('motivo', [
+            new Assert\NotBlank(),
+            new Assert\Length(max: 500),
+        ]);
+        $metadata->addPropertyConstraints('totalImpuestos', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('mtoOperInafectas', [
+        $metadata->addPropertyConstraints('total', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('mtoOperExoneradas', [
-            new Assert\NotNull(),
-        ]);
-        $metadata->addPropertyConstraints('mtoImpVenta', [
-            new Assert\NotNull(),
-        ]);
-        $metadata->addPropertyConstraints('client', [
+        $metadata->addPropertyConstraints('cliente', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraints('company', [
+        $metadata->addPropertyConstraints('emisor', [
             new Assert\NotNull(),
             new Assert\Valid(),
         ]);
-        $metadata->addPropertyConstraint('details', new Assert\Valid());
-        $metadata->addPropertyConstraint('legends', new Assert\Valid());
+        $metadata->addPropertyConstraint('formaPago', new Assert\Valid());
+        $metadata->addPropertyConstraint('cuotas', new Assert\Valid());
+        $metadata->addPropertyConstraint('items', new Assert\Valid());
+        $metadata->addPropertyConstraint('leyendas', new Assert\Valid());
         $metadata->addPropertyConstraint('guias', new Assert\Valid());
-        $metadata->addPropertyConstraint('relDocs', new Assert\Valid());
-        $metadata->addPropertyConstraint('perception', new Assert\Valid());
-        $metadata->addPropertyConstraints('codMotivo', [
-            new Assert\NotBlank(),
-            new Assert\Length([
-                'min' => 2,
-                'max' => 2,
-            ]),
-        ]);
-        $metadata->addPropertyConstraints('desMotivo', [
-            new Assert\NotBlank(),
-            new Assert\Length(['max' => 250]),
-        ]);
-        $metadata->addPropertyConstraints('tipDocAfectado', [
-            new Assert\NotBlank(),
-            new Assert\Length([
-                'min' => 2,
-                'max' => 2,
-            ]),
-        ]);
-        $metadata->addPropertyConstraints('numDocfectado', [
-            new Assert\NotBlank(),
-            new Assert\Length(['max' => 13]),
-        ]);
+        $metadata->addPropertyConstraint('docsRelacionados', new Assert\Valid());
+        $metadata->addPropertyConstraint('percepcion', new Assert\Valid());
     }
 }

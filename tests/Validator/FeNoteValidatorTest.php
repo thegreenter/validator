@@ -10,100 +10,140 @@ declare(strict_types=1);
 
 namespace Tests\Greenter\Validator;
 
+use DateTime;
 use Greenter\Model\Client\Client;
+use Greenter\Model\Sale\Cuota;
 use Greenter\Model\Sale\Legend;
 use Greenter\Model\Sale\Note;
+use Greenter\Model\Sale\PaymentTerms;
 use Greenter\Model\Sale\SaleDetail;
 use Greenter\Model\Sale\SalePerception;
+use Greenter\Model\Sale\Document;
 use PHPUnit\Framework\TestCase;
 
 class FeNoteValidatorTest extends TestCase
 {
     use ValidatorTrait;
 
-    public function testValidateNote()
+    /**
+     * @dataProvider dataDocs
+     * @param Note $note
+     */
+    public function testValidateNote(Note $note)
+    {
+        $validator = $this->getValidator();
+
+        $errors = $validator->validate($note);
+
+        $this->assertEquals(0, $errors->count());
+    }
+
+    public function testValidateNotValidNote()
     {
         $note = $this->getCreditNote();
+        $note->setCodMotivo('');
+        $note->setMotivo('');
+
         $validator = $this->getValidator();
         $errors = $validator->validate($note);
 
-        $this->assertEquals(0,$errors->count());
+        $this->assertEquals(2, $errors->count());
     }
 
-    public function testNotValidateNote()
+    public function testValidateDocAfectado()
     {
-        $note = $this->getCreditNote();
-        $note->setCodMotivo('C00')
-            ->setTipoDoc('212');
-        $validator = $this->getValidator();
-        $errors = $validator->validate($note);
+        $note = $this->getCreditNote()->setDocAfectado(null);
+        $errors = $this->getValidator()->validate($note);
 
-        $this->assertEquals(2,$errors->count());
+        $this->assertEquals(1, $errors->count());
+        $this->assertEquals('docAfectado', $errors->get(0)->getPropertyPath());
+
+        $note->setDocAfectado((new Document())->setTipo('01')->setNumero(''));
+        $errors = $this->getValidator()->validate($note);
+
+        $this->assertEquals(1, $errors->count());
+        $this->assertEquals('docAfectado.numero', $errors->get(0)->getPropertyPath());
     }
 
-    private function getCreditNote()
+    private function getCreditNote(): Note
     {
         $client = new Client();
         $client->setTipoDoc('6')
             ->setNumDoc('20000000001')
-            ->setRznSocial('EMPRESA 1');
+            ->setRazonSocial('EMPRESA 1');
 
         $perc = new SalePerception();
-        $perc->setCodReg('01')
-            ->setMto(2)
-            ->setMtoBase(3)
-            ->setMtoTotal(4);
+        $perc->setRegimen('01')
+            ->setMonto(2)
+            ->setBase(3)
+            ->setTasa(2)
+            ->setTotal(4);
 
         $note = new Note();
         $note
-            ->setTipDocAfectado('01')
-            ->setNumDocfectado('F001-111')
+            ->setDocAfectado((new Document())->setTipo('01')->setNumero('F001-111'))
             ->setCodMotivo('01')
-            ->setDesMotivo('ANULACION DE LA OPERACION')
-            ->setMtoOperGratuitas(1)
-            ->setPerception($perc)
+            ->setMotivo('ANULACION DE LA OPERACION')
+            ->setTotalGratuitas(1)
+            ->setPercepcion($perc)
             ->setTipoDoc('07')
             ->setSerie('FF01')
             ->setCorrelativo('123')
-            ->setFechaEmision(new \DateTime())
-            ->setTipoMoneda('PEN')
-            ->setClient($client)
-            ->setMtoOperGravadas(200)
-            ->setMtoOperExoneradas(0)
-            ->setMtoOperInafectas(0)
-            ->setMtoIGV(36)
-            ->setMtoImpVenta(236)
-            ->setCompany($this->getCompany());
+            ->setFechaEmision(new DateTime())
+            ->setMoneda('PEN')
+            ->setCliente($client)
+            ->setTotalGravadas(200)
+            ->setTotalImpuestos(18)
+            ->setIgv(36)
+            ->setTotal(236)
+            ->setEmisor($this->getCompany());
 
         $detail1 = new SaleDetail();
-        $detail1->setCodProducto('C023')
+        $detail1->setCodigo('C023')
             ->setUnidad('NIU')
             ->setCantidad(2)
             ->setDescripcion('PROD 2')
+            ->setBaseIgv(100)
+            ->setPorcentajeIgv(18)
             ->setIgv(18)
-            ->setTipAfeIgv('10')
-            ->setMtoValorVenta(100)
-            ->setMtoValorUnitario(50)
-            ->setMtoPrecioUnitario(56);
-
-        $detail2 = new SaleDetail();
-        $detail2->setCodProducto('C02')
-            ->setUnidad('NIU')
-            ->setCantidad(2)
-            ->setDescripcion('PROD 2')
-            ->setIgv(18)
-            ->setTipAfeIgv('10')
-            ->setMtoValorVenta(100)
-            ->setMtoValorUnitario(50)
-            ->setMtoPrecioUnitario(56);
+            ->setTotalImpuestos(18)
+            ->setAfectacionIgv('10')
+            ->setValorVenta(100)
+            ->setValorUnitario(50)
+            ->setPrecioUnitario(56);
 
         $legend = new Legend();
-        $legend->setCode('1000')
-            ->setValue('SON N SOLES');
+        $legend->setCodigo('1000')
+            ->setValor('SON N SOLES');
 
-        $note->setDetails([$detail1, $detail2])
-            ->setLegends([$legend]);
+        $note->setItems([$detail1])
+            ->setLeyendas([$legend]);
 
         return $note;
+    }
+
+    private function getCreditNotePagoCredito(): Note
+    {
+        $noteBase = $this->getCreditNote();
+
+        return $noteBase
+            ->setFormaPago(
+                (new PaymentTerms())
+                ->setTipo('Credito')
+                ->setMonto(100)
+            )
+            ->setCuotas([
+                (new Cuota())
+                ->setMonto(100)
+                ->setFechaPago(new DateTime('2021-02-17 00:00:00-05:00'))
+            ]);
+    }
+
+    public function dataDocs()
+    {
+        return [
+            [$this->getCreditNote()],
+            [$this->getCreditNotePagoCredito()],
+        ];
     }
 }

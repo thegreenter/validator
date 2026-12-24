@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Greenter\Validator\Loader\v21;
+namespace Greenter\Validator\Loader;
 
 use Greenter\Validator\Metadata\LoaderMetadataInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -18,9 +18,9 @@ class ChargeLoader implements LoaderMetadataInterface
         $metadata->addPropertyConstraints('monto', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraints('montoBase', [
+        $metadata->addPropertyConstraints('base', [
             new Assert\NotNull(),
         ]);
-        $metadata->addPropertyConstraint('codTipo', new Assert\NotBlank());
+        $metadata->addPropertyConstraint('codigo', new Assert\NotBlank());
     }
 }
